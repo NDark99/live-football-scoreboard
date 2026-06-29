@@ -1,6 +1,7 @@
 package com.oddsdata.scoreboard;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Live Football World Cup Scoreboard library API.
@@ -14,4 +15,6 @@ public interface Scoreboard {
     void finishMatch(String homeTeam, String awayTeam);
 
     List<MatchSummary> getSummary();
+
+    Optional<MatchSummary> findMatchByTeam(String teamName);
 }

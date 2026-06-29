@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
@@ -90,4 +91,30 @@ class InMemoryScoreboardTest {
         assertThrows(MatchNotFoundException.class, () -> scoreboard.finishMatch("Mexico", "Canada"));
     }
 
+    @Test
+    void findsMatchInProgressByHomeTeam() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore("Mexico", "Canada", 0, 5);
+
+        assertEquals(
+                Optional.of(new MatchSummary("Mexico", "Canada", new Score(0, 5))),
+                scoreboard.findMatchByTeam("Mexico")
+        );
+    }
+
+    @Test
+    void findsMatchInProgressByAwayTeam() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore("Mexico", "Canada", 0, 5);
+
+        assertEquals(
+                Optional.of(new MatchSummary("Mexico", "Canada", new Score(0, 5))),
+                scoreboard.findMatchByTeam("Canada")
+        );
+    }
+
+    @Test
+    void returnsEmptyWhenFindingTeamThatIsNotPlaying() {
+        assertEquals(Optional.empty(), scoreboard.findMatchByTeam("Mexico"));
+    }
 }

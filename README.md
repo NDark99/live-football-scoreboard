@@ -12,6 +12,7 @@ The project is intentionally a library, not a web application. A caller updates 
 - Return a summary of live matches ordered by:
   - total score, highest first;
   - newest match first when total score is tied.
+- Find the current match for a given team.
 
 ## API
 
@@ -22,7 +23,20 @@ scoreboard.startMatch("Mexico", "Canada");
 scoreboard.updateScore("Mexico", "Canada", 0, 5);
 
 List<MatchSummary> summary = scoreboard.getSummary();
+Optional<MatchSummary> mexicoMatch = scoreboard.findMatchByTeam("Mexico");
 ```
+
+## Additional Operation
+
+The extra operation is:
+
+```java
+Optional<MatchSummary> findMatchByTeam(String teamName)
+```
+
+It returns the live match currently being played by the given team. If the team is not playing, it returns `Optional.empty()`.
+
+I chose this operation because a caller may know only one team name and still need to find that team's current match. It keeps the API small and does not add unrelated ideas like schedules, history, or storage.
 
 ## Requirements
 
@@ -92,3 +106,4 @@ The summary order uses an internal start counter instead of wall-clock time. Thi
 
 - The implementation is not thread-safe. For concurrent updates, the internal state would need synchronization.
 - Match identity uses the home and away team names. This is enough for the task because the same pair cannot have two live matches at once.
+- `findMatchByTeam` depends on the rule that one team can have only one live match at a time.

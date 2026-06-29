@@ -34,6 +34,13 @@ public final class ManualSmokeTest {
         if (!expectedSummary.equals(scoreboard.getSummary())) {
             throw new AssertionError("Unexpected summary: " + scoreboard.getSummary());
         }
+        if (scoreboard.findMatchByTeam("Canada").isEmpty()) {
+            throw new AssertionError("Expected Canada match to be found.");
+        }
+        if (scoreboard.findMatchByTeam("Portugal").isPresent()) {
+            throw new AssertionError("Expected Portugal match to be absent.");
+        }
+
         System.out.println("Manual smoke test passed.");
     }
 }

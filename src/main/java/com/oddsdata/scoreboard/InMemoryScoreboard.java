@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -15,6 +16,7 @@ public class InMemoryScoreboard implements Scoreboard {
 
     private final Map<MatchKey, LiveMatch> matches = new HashMap<>();
     private final Set<String> activeTeams = new HashSet<>();
+    private final Map<String, MatchKey> matchKeyByTeam = new HashMap<>();
     private long startSequence;
 
     @Override
@@ -32,6 +34,8 @@ public class InMemoryScoreboard implements Scoreboard {
         matches.put(key, new LiveMatch(teams.home(), teams.away(), new Score(0, 0), ++startSequence));
         activeTeams.add(teams.normalizedHome());
         activeTeams.add(teams.normalizedAway());
+        matchKeyByTeam.put(teams.normalizedHome(), key);
+        matchKeyByTeam.put(teams.normalizedAway(), key);
     }
 
     @Override
@@ -50,6 +54,8 @@ public class InMemoryScoreboard implements Scoreboard {
 
         activeTeams.remove(teams.normalizedHome());
         activeTeams.remove(teams.normalizedAway());
+        matchKeyByTeam.remove(teams.normalizedHome());
+        matchKeyByTeam.remove(teams.normalizedAway());
     }
 
     @Override
@@ -60,6 +66,17 @@ public class InMemoryScoreboard implements Scoreboard {
                         .thenComparing(Comparator.comparingLong(LiveMatch::startSequence).reversed()))
                 .map(LiveMatch::toSummary)
                 .toList();
+    }
+
+    @Override
+    public Optional<MatchSummary> findMatchByTeam(String teamName) {
+        String normalizedTeam = TeamPair.normalize(TeamPair.requireTeamName(teamName, "teamName"));
+        MatchKey matchKey = matchKeyByTeam.get(normalizedTeam);
+        if (matchKey == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(matches.get(matchKey))
+                .map(LiveMatch::toSummary);
     }
 
     private LiveMatch requireMatch(String homeTeam, String awayTeam) {
